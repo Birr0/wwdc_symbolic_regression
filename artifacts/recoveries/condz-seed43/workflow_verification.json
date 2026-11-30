@@ -1,0 +1,44 @@
+{
+  "changed_eligibility": [
+    [
+      "cond+z",
+      43,
+      5
+    ]
+  ],
+  "added_selections": [
+    [
+      "cond+z",
+      43,
+      5
+    ]
+  ],
+  "existing_selected_lengths_unchanged": true,
+  "existing_selected_test_r2_max_change": 5.249466392687197e-07,
+  "selected_test_r2_absolute_tolerance": 1e-06,
+  "all_70_appendix_historical_scores_unchanged": true,
+  "changed_appendix_renderings": [
+    [
+      43,
+      5
+    ],
+    [
+      43,
+      25
+    ],
+    [
+      43,
+      29
+    ]
+  ],
+  "before_counts": {
+    "candidates": 387,
+    "selectable": 365,
+    "selected": 447
+  },
+  "after_counts": {
+    "candidates": 387,
+    "selectable": 366,
+    "selected": 448
+  }
+}

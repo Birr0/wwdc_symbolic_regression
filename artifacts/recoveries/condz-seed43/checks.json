@@ -1,0 +1,8 @@
+{
+  "ordered_lengths_match": true,
+  "ordered_equations_match": true,
+  "ordered_equations_p12_match": true,
+  "sample_reference_checks_passed": true,
+  "fit_input_arrays_match": true,
+  "all_passed": true
+}

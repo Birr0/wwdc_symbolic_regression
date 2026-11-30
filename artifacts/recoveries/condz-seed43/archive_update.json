@@ -1,0 +1,20 @@
+{
+  "original_sha256": "d82ae2b85bc15d186d85c98bf36c7ce3864ff4eb17eea694d4450953e9b51500",
+  "corrected_sha256": "f43ad77a9276454b0a9dc4d94e482404e7ae87c29e1dde2ba8ffbaacbe8aeb06",
+  "archive": "artifacts/fronts/job_results_lgm_tot_p50_cond+z_seed43/pareto_fronts.csv",
+  "added_column": "Equation_p60",
+  "rows": 23,
+  "preserved_columns": [
+    "Feature",
+    "Embed_Type",
+    "Seed",
+    "Length",
+    "Train_MSE",
+    "Train_R2",
+    "Test_MSE",
+    "Test_R2",
+    "Equation",
+    "Equation_p12"
+  ],
+  "source": "artifacts/recoveries/condz-seed43/rerun_front.csv"
+}

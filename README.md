@@ -142,3 +142,13 @@ The bundle's `manifest.json` lists every evidence file's SHA-256 and size;
 revision and manifest checksum. Existing run metadata retains its original input
 paths for provenance. The original saved-workflow archive remains unchanged;
 passing its historical checks alone does not verify the newer manuscript tables.
+
+### Appendix coefficient correction
+
+The seed-43 conditional+redshift archive now includes verified `Equation_p60`
+exports, restoring the L=5 equation to `8.434 z + 9.701` at manuscript precision.
+The existing exporter reads this column directly. See the
+[recovery provenance](artifacts/recoveries/condz-seed43/README.md).
+After pulling this correction, regenerate the saved workflow in a new output
+directory: existing tables under `$DATA` are not rewritten by a Git pull.
+No new symbolic search is needed to use the repaired archive.

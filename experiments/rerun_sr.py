@@ -128,7 +128,8 @@ def main():
     for candidate in model.pareto_front_:
         tree = candidate["tree"]
         row = dict(length=int(tree.Length), equation=candidate["model"],
-                   equation_p12=model.get_model_string(tree, precision=12))
+                   equation_p12=model.get_model_string(tree, precision=12),
+                   equation_p60=model.get_model_string(tree, precision=60))
         for split in ("train", "val", "test"):
             pred = model.evaluate_model(tree, data[f"X_{split}"])
             row[f"{split}_r2"] = float(r2_score(data[f"y_{split}"], pred)) if np.isfinite(pred).all() else np.nan
