@@ -8,6 +8,7 @@
 #   "scipy==1.17.1",
 #   "matplotlib==3.10.9",
 #   "scienceplots==2.2.1",
+#   "seaborn==0.13.2",
 #   "astroML==1.0.2.post1",
 #   "astropy==7.2.0",
 #   "pyarrow==24.0.0",
@@ -23,7 +24,6 @@
 #   "datasets==4.8.5",
 #   "timm==1.0.26",
 #   "python-dotenv==1.2.2",
-#   "seaborn",
 # ]
 # ///
 """Compatibility launcher for wwdc_repro.workflows.conditioning_suite."""

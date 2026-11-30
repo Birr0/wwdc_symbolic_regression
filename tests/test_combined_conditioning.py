@@ -52,6 +52,31 @@ class CombinedConditioningTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'checksum differs'):
             workflow.apply_recoveries(rows, self.out)
 
+    def test_audit_schema_for_both_selection_modes(self):
+        rows = pd.DataFrame([dict(
+            arm='norm_cond', seed=42, row=0, source='fresh.csv', Length=1,
+            equation='X1', train_r2_stored=1., recovered_export=False,
+        )])
+        x = np.arange(6.).reshape(-1, 1)
+        for selection in ('train', 'validation'):
+            with self.subTest(selection=selection):
+                arrays = dict(X_train=x, y_train=x[:, 0])
+                if selection == 'validation':
+                    arrays.update(X_val=x, y_val=x[:, 0])
+                np.savez(self.out / 'norm_cond_matrices.npz', **arrays)
+                audited = workflow.audit_candidates(rows, self.out, selection)
+                self.assertTrue(audited.selectable.all())
+                self.assertEqual(audited.selection.tolist(), [selection])
+                self.assertEqual('train_full_finite' in audited,
+                                 selection == 'validation')
+                if selection == 'validation':
+                    self.assertTrue(audited.train_full_finite.all())
+                    columns = audited.columns.tolist()
+                    self.assertEqual(columns[columns.index('train_delta') + 1],
+                                     'train_full_finite')
+                else:
+                    self.assertTrue(audited.val_r2.isna().all())
+
     def test_fresh_precise_exports_do_not_require_recovery_files(self):
         rows = pd.DataFrame([
             dict(arm=arm, seed=42, row=0, source='fresh.csv', Length=5,

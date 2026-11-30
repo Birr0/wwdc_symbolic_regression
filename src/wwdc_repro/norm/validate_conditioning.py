@@ -181,6 +181,7 @@ def audit_candidates(candidates: pd.DataFrame, out: Path, selection="train") -> 
     pd.DataFrame
         Candidate metadata and recalculated audit results, preserving input
         row order. Adds train_r2, train_delta, val_r2, selectable and selection.
+        Validation mode also adds train_full_finite immediately after train_delta.
         Validation scores are NaN when training selection is used.
     
     Notes
@@ -189,6 +190,10 @@ def audit_candidates(candidates: pd.DataFrame, out: Path, selection="train") -> 
     the native reference within an absolute tolerance of 1e-6, plus finite
     full-training predictions and a finite validation score.
     """
+    audit_fields = ['train_r2', 'train_delta']
+    if selection == 'validation':
+        audit_fields.append('train_full_finite')
+    audit_fields.extend(['val_r2', 'selectable', 'selection'])
     records = {}
     for arm, group in candidates.groupby('arm', sort=False):
         with np.load(out / f'{arm}_matrices.npz') as saved:
@@ -201,13 +206,13 @@ def audit_candidates(candidates: pd.DataFrame, out: Path, selection="train") -> 
                 audit = audit_candidate(row.equation, mats, idx, row.train_r2_stored,
                                         check_full_training=selection == "validation", selection=selection) # compute training and validation scores
                 records[i] = dict(row.to_dict(), **{key: audit[key] for key in
-                    ('train_r2', 'train_delta', 'train_full_finite', 'val_r2', 'selectable', 'selection')}) # store results from audit
+                    audit_fields}) # store results from audit
         print(f'{arm}: audited {len(group)} candidates', flush=True)
     columns = ['arm', 'seed', 'row', 'source', 'Length', 'equation', 'train_r2',
-               'train_r2_stored', 'train_delta']
-    if selection == "validation":
-        columns.append("train_full_finite")
-    columns += ['val_r2', 'selection', 'selectable', 'recovered_export']
+               'train_r2_stored', 'train_delta', 'val_r2', 'selection',
+               'selectable', 'recovered_export']
+    if selection == 'validation':
+        columns.insert(columns.index('train_delta') + 1, 'train_full_finite')
     return pd.DataFrame([records[i] for i in candidates.index], columns=columns)
 
 
