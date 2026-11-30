@@ -111,3 +111,34 @@ The results are saved in the following places for inspection:
 
 
 Code is licensed under [MIT](LICENSE).
+
+## Manuscript-specific verification
+
+The historical saved-workflow references predate the MLP results in
+`WWDC_Symbolic_Regression-19`. Versioned reference results for Tables 1, 7 and 8
+are in [artifacts/manuscript-19](artifacts/manuscript-19/manifest.json).
+
+The [complete benchmark evidence bundle](https://huggingface.co/datasets/Birr001/wwdc-symbolic-regression/tree/fc5e9f4d70a33cc5a5875e5e7196f422f0372a99/benchmarks/manuscript-19) is published on Hugging Face
+(approximately 14.9 GB). It contains the 15 Table 1/7 MLP runs, all 16 Table 8
+configurations, fitted checkpoints and preprocessing, histories, validation
+selection records, saved predictions, ordered sample rows, and the exact raw and
+normalised spectral caches. The asinh runs use the normalised cache with their
+saved preprocessing. This is evidence from completed runs, not a new retraining.
+
+Download this manuscript-specific bundle separately from the original data release:
+
+```bash
+uv run --frozen --extra catalogues hf download Birr001/wwdc-symbolic-regression \
+  --repo-type dataset \
+  --revision fc5e9f4d70a33cc5a5875e5e7196f422f0372a99 \
+  --include "benchmarks/manuscript-19/*" \
+  --local-dir data/manuscript-19
+```
+
+Files will be under `data/manuscript-19/benchmarks/manuscript-19/`.
+The bundle's `manifest.json` lists every evidence file's SHA-256 and size;
+`input_path_mapping` maps original spectral-input paths to bundle paths.
+[release.json](artifacts/manuscript-19/release.json) pins the verified Hugging Face
+revision and manifest checksum. Existing run metadata retains its original input
+paths for provenance. The original saved-workflow archive remains unchanged;
+passing its historical checks alone does not verify the newer manuscript tables.

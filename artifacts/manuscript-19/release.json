@@ -1,0 +1,10 @@
+{
+  "status": "published",
+  "repo_id": "Birr001/wwdc-symbolic-regression",
+  "revision": "fc5e9f4d70a33cc5a5875e5e7196f422f0372a99",
+  "path": "benchmarks/manuscript-19",
+  "manifest_sha256": "a29dc7ea2d4db8d9959e7a4553085162e3bd842811fc5a3ad53ddc5db94945f4",
+  "files": 182,
+  "bytes": 14853418662,
+  "verification": "Every uploaded file checked against remote LFS SHA-256 or Git blob hash"
+}
