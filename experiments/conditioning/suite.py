@@ -23,6 +23,7 @@
 #   "datasets==4.8.5",
 #   "timm==1.0.26",
 #   "python-dotenv==1.2.2",
+#   "seaborn",
 # ]
 # ///
 """Compatibility launcher for wwdc_repro.workflows.conditioning_suite."""
