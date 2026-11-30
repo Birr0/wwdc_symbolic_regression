@@ -1,0 +1,57 @@
+{
+  "manuscript": "WWDC_Symbolic_Regression-19",
+  "audit_date": "2026-11-30",
+  "status": "Versioned manuscript MLP references; historical archive unchanged.",
+  "evidence_bundle": "outputs/manuscript-19-benchmarks",
+  "evidence_manifest_sha256": "a29dc7ea2d4db8d9959e7a4553085162e3bd842811fc5a3ad53ddc5db94945f4",
+  "verification": {
+    "table1_and_table7": "All 15 test scores recomputed from saved predictions and hash-checked target matrices",
+    "table8": "Completion hashes verified for all 16 checkpoints and histories; four validation rankings checked and selected test metrics recomputed from CSV predictions",
+    "table8_metric_absolute_tolerance": 1e-07,
+    "tolerance_reason": "Float32 fitted outputs versus CSV predictions evaluated with float64 arithmetic",
+    "no_new_training": true
+  },
+  "table8_selected": {
+    "orig": {
+      "selected_trial": "1024-512-lr0.0001",
+      "r2": 0.8352563742119996,
+      "rmse_dex": 0.23729908451582352,
+      "mae_dex": 0.1768224891078016
+    },
+    "spectra": {
+      "selected_trial": "1024-512-lr0.001",
+      "r2": 0.791607725895854,
+      "rmse_dex": 0.26689015858290654,
+      "mae_dex": 0.1918027042998573
+    },
+    "spectra_normalised": {
+      "selected_trial": "128-64-lr0.0001",
+      "r2": 0.726884618613822,
+      "rmse_dex": 0.30553771931552537,
+      "mae_dex": 0.18728808449740603
+    },
+    "spectra_raw": {
+      "selected_trial": "128-64-lr0.0001",
+      "r2": 0.8659294007337247,
+      "rmse_dex": 0.21407134022501692,
+      "mae_dex": 0.1521335066264924
+    }
+  },
+  "files": {
+    "table7_mlp_summary.csv": {
+      "sha256": "f0214560dd5ccc4b58052254742e42d78b4045077c7d64edd1ae6435f33126f3"
+    },
+    "table1_mlp_summary.csv": {
+      "sha256": "0e9d40344ab7dd8fea33616c347813f62042ebe8ac96535b793f3bcb6a5aca67"
+    },
+    "table8_grid.csv": {
+      "sha256": "c9b2787dc25318140aaafedd2c2fc5d67727d66e48dbb87059756d3bc0be4a73"
+    },
+    "table7_mlp_results.csv": {
+      "sha256": "8c3df4503b7b7ef0add4f62ea84b0c7e282d7f100240e31c3ef5b5e8bc3625d5"
+    },
+    "table1_mlp_results.csv": {
+      "sha256": "9b46be98a99d4f13a9bfbe0489f15abe5d081da8c5b4c41de8ccbce4354b55ae"
+    }
+  }
+}
