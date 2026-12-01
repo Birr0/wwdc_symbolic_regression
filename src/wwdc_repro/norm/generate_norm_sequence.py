@@ -13,6 +13,7 @@ The flow conditions on NORM only; redshift is not held fixed.
 
 from pathlib import Path
 import argparse
+import json
 import os
 import sys
 
@@ -31,6 +32,16 @@ from wwdc_repro.shared.figstyle import STYLE
 ROOT = Path(os.environ["DATA_ROOT"]) / "sdss_II/spender_I_normalisation_flow"
 TAG = "norm_20261012183217_0"
 OUT = Path("norm_sequence")
+
+PLOTTING_DESCRIPTION = (
+    "Rest-wavelength decoder grid. Left: direct decoder output (decoded_raw) in "
+    "normalised flux units, without post-decoder median division. Right: the "
+    "same decoder output multiplied by the requested normalisation "
+    "(reference_norm times factor). Restoring amplitude is explicit, not "
+    "predicted by the decoder. No luminosity conversion. Grey curves show "
+    "observed spectra with masked pixels omitted; reconstruction curves are "
+    "not plotted."
+)
 
 
 def plot_sequence(source: Path, out: Path) -> None:
@@ -126,6 +137,13 @@ def plot_sequence(source: Path, out: Path) -> None:
     fig.savefig(out / "norm_conditional_sequence.pdf", dpi=350)
     fig.savefig(out / "norm_conditional_sequence.png", dpi=300)
     plt.close(fig)
+    metadata_path = source / "metadata.json"
+    metadata = json.loads(metadata_path.read_text()) if metadata_path.exists() else {}
+    metadata.update(
+        plotting=PLOTTING_DESCRIPTION,
+        post_decoder_median_division=False,
+    )
+    (out / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
 
 
 def main():
@@ -307,6 +325,16 @@ def main():
         factors=factors,
         reference_norm=nref,
     )
+    metadata = dict(
+        method="Invert and forward integrate with 100-step midpoint; the 20-step "
+               "inversion only checks correspondence with stored embeddings.",
+        solver=dict(method="midpoint", inversion_steps=100, forward_steps=100,
+                    embedding_check_steps=20),
+        selection_seed=args.seed,
+        source_test_rows=source_rows,
+        factors=factors.tolist(),
+    )
+    (out / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
     plot_sequence(out, out)
 
 

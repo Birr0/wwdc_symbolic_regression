@@ -21,7 +21,7 @@
     },
     "generation": {
       "files": 3,
-      "bytes": 3757595
+      "bytes": 3757724
     },
     "pretrained": {
       "files": 1,
@@ -8552,8 +8552,8 @@
     {
       "path": "generation/metadata.json",
       "component": "generation",
-      "bytes": 3719,
-      "sha256": "d2e0913dbbd953dbbb2158e30bb65d3ab81f8cb09feea138c57cb9ea380a1416"
+      "bytes": 3848,
+      "sha256": "5864ecfd251ea61d7f2582c19e40a56fe25d715d6c01c7a3cc117ca5afc4d91b"
     },
     {
       "path": "generation/observed_spectra.npz",

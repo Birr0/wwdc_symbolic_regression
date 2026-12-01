@@ -1,0 +1,18 @@
+{
+  "repo_id": "Birr001/wwdc-symbolic-regression",
+  "previous_revision": "fc5e9f4d70a33cc5a5875e5e7196f422f0372a99",
+  "corrected_revision": "7c2a9f85c2fc1c3ff01336eba80b4ce1f02daea2",
+  "changed_files": [
+    "generation/metadata.json",
+    "release.json"
+  ],
+  "metadata_changed_fields": [
+    "plotting",
+    "post_decoder_median_division"
+  ],
+  "generation_provenance_preserved": true,
+  "unchanged_spectral_arrays": {
+    "generation/generated_spectra.npz": "fa8bbab830600aa9fa5ce889e54889880257bccf7a52a57e05426d84f5acb1e8",
+    "generation/observed_spectra.npz": "464d913f9210c11b4a13d82a5161ce13b7405093cd3e9d699b88fa6e58747401"
+  }
+}
