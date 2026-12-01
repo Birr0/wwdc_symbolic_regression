@@ -114,18 +114,13 @@ Code is licensed under [MIT](LICENSE).
 
 ## Manuscript-specific verification
 
-The historical saved-workflow references predate the MLP results in
-`WWDC_Symbolic_Regression-19`. Versioned reference results for Tables 1, 7 and 8
-are in [artifacts/manuscript-19](artifacts/manuscript-19/manifest.json).
-
-The [complete benchmark evidence bundle](https://huggingface.co/datasets/Birr001/wwdc-symbolic-regression/tree/fc5e9f4d70a33cc5a5875e5e7196f422f0372a99/benchmarks/manuscript-19) is published on Hugging Face
+The [MLP runs](https://huggingface.co/datasets/Birr001/wwdc-symbolic-regression/tree/fc5e9f4d70a33cc5a5875e5e7196f422f0372a99/benchmarks/manuscript-19) are published on Hugging Face
 (approximately 14.9 GB). It contains the 15 Table 1/7 MLP runs, all 16 Table 8
 configurations, fitted checkpoints and preprocessing, histories, validation
-selection records, saved predictions, ordered sample rows, and the exact raw and
+selection records, saved predictions, sample rows, and the raw and
 normalised spectral caches. The asinh runs use the normalised cache with their
-saved preprocessing. This is evidence from completed runs, not a new retraining.
-
-Download this manuscript-specific bundle separately from the original data release:
+saved preprocessing.
+You can download this manuscript-specific data separately from the original data release:
 
 ```bash
 uv run --frozen --extra catalogues hf download Birr001/wwdc-symbolic-regression \
@@ -134,21 +129,3 @@ uv run --frozen --extra catalogues hf download Birr001/wwdc-symbolic-regression 
   --include "benchmarks/manuscript-19/*" \
   --local-dir data/manuscript-19
 ```
-
-Files will be under `data/manuscript-19/benchmarks/manuscript-19/`.
-The bundle's `manifest.json` lists every evidence file's SHA-256 and size;
-`input_path_mapping` maps original spectral-input paths to bundle paths.
-[release.json](artifacts/manuscript-19/release.json) pins the verified Hugging Face
-revision and manifest checksum. Existing run metadata retains its original input
-paths for provenance. The original saved-workflow archive remains unchanged;
-passing its historical checks alone does not verify the newer manuscript tables.
-
-### Appendix coefficient correction
-
-The seed-43 conditional+redshift archive now includes verified `Equation_p60`
-exports, restoring the L=5 equation to `8.434 z + 9.701` at manuscript precision.
-The existing exporter reads this column directly. See the
-[recovery provenance](artifacts/recoveries/condz-seed43/README.md).
-After pulling this correction, regenerate the saved workflow in a new output
-directory: existing tables under `$DATA` are not rewritten by a Git pull.
-No new symbolic search is needed to use the repaired archive.
