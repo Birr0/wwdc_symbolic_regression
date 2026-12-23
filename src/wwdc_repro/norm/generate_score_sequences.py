@@ -12,6 +12,7 @@ import torch
 import yaml
 from flow_matching.solver import ODESolver
 from sklearn.preprocessing import StandardScaler
+from spender.data.sdss import SDSS
 from wwdc_spectra.models.model import LightningFlowMatching, WrappedModel
 
 from wwdc_repro.redshift.frontier import front_path
@@ -138,7 +139,7 @@ def shift_conditional_latents(conditional_latents, scaler, direction):
     return reference, np.concatenate([conditional_latents[:, None, :], raw], axis=1)
 
 
-def load_flow(embeddings, checkpoint_hash, config_hash):
+def load_flow(embeddings, checkpoint_hash, config_hash, spender_weights):
     """Load the conditional flow and Spender model for CPU inference.
 
     Verify the checkpoint and its YAML configuration before restoring the
@@ -154,6 +155,8 @@ def load_flow(embeddings, checkpoint_hash, config_hash):
         Expected SHA-256 digest of the flow checkpoint.
     config_hash : str
         Expected SHA-256 digest of the YAML configuration.
+    spender_weights : pathlib.Path
+        Local Spender I weights from the full data release.
 
     Returns
     -------
@@ -179,7 +182,7 @@ def load_flow(embeddings, checkpoint_hash, config_hash):
             f"Checkpoint or configuration differs from release: {checkpoint}"
         )
     # Load explicitly on CPU and preserve the checkpoint's keys.
-    _, spender_model = spender.hub.load("sdss_I", map_location="cpu")
+    spender_model = spender.load_model(str(spender_weights), SDSS(), map_location="cpu")
     flow = LightningFlowMatching(
         base_model=torch.nn.ModuleDict({"model": spender_model}),
         lr=0.0001,
@@ -274,6 +277,10 @@ def generate(paths, outdir):
     outdir : pathlib.Path
         Destination for the spectral arrays in spectra.npz.
     """
+    spender_weights = (
+        paths["data_root"].parent
+        / "pretrained/torch/hub/checkpoints/spender.sdss.paperI-08798cbc.pt"
+    )
     source = paths["norm_generation"]
     metadata = json.loads((source / "metadata.json").read_text())
     ids = np.array([row["specObjID"] for row in metadata["rows"]])
@@ -283,7 +290,9 @@ def generate(paths, outdir):
     scaler, chosen = sample(paths, paths["embeddings"], ids)
     z = chosen.z_x.to_numpy(copy=True)
     np.testing.assert_allclose(z, [r["z"] for r in metadata["rows"]], atol=1e-7)
-    solver, model = load_flow(paths["embeddings"], CHECKPOINT_SHA256, CONFIG_SHA256)
+    solver, model = load_flow(
+        paths["embeddings"], CHECKPOINT_SHA256, CONFIG_SHA256, spender_weights
+    )
     orig = latent_array(chosen, "orig", "test")
     conditional_latents = solve(solver, orig, z, reverse=True).numpy()
     s_ref, shifted_latents = shift_conditional_latents(conditional_latents, scaler, w)
@@ -310,6 +319,7 @@ def generate(paths, outdir):
         paths["norm_embeddings"],
         metadata["checkpoint_sha256"],
         NORM_CONFIG_SHA256,
+        spender_weights,
     )
     np.testing.assert_array_equal(model.wave_rest.numpy(), wave)
     sp_reconstruction, sp_flux = decode(

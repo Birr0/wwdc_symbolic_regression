@@ -122,43 +122,18 @@ For each of the five galaxies in Figure 5, we vary one latent score at a time
 over 31 values from −2 to +2. Each figure shows the resulting spectra on the
 left and their differences from the original reconstruction on the right.
 
-**1. Prepare the flow models**
-
-Complete steps 1–3 above using the full data release. Run the following
-commands from the repository root. The release includes the trained weights.
-To load them, we also need the model definitions from the version of
-`wwdc_spectra` used in the paper.
-
-Create a separate copy beside this repository so any existing checkout stays
-unchanged. You only need to do this once.
+After completing steps 1–3, run both commands from the repository root.
+The first command installs the pinned flow model with the inference dependencies
+and loads the Spender weights from the full release using `data_root` in
+`reproduction.json`. The second command plots the saved spectra.
 
 ```bash
-git clone https://github.com/Birr0/wwdc_spectra.git ../wwdc_spectra-paper
-git -C ../wwdc_spectra-paper checkout --detach 0895b4ed9dbe6815cbe641fd1f936c6d53197aa5
-```
-
-**2. Generate the counterfactual spectra**
-
-`PYTHONPATH` lets Python import the model definitions. `TORCH_HOME` points
-to the pretrained Spender weights in the full release. If you downloaded
-the release elsewhere, replace `data/paper` with your release directory.
-
-```bash
-PYTHONPATH="$PWD/../wwdc_spectra-paper/src" TORCH_HOME="$PWD/data/paper/pretrained/torch" \
-    uv run --frozen --extra inference python -m wwdc_repro.norm.generate_score_sequences
-```
-
-This saves both sequences and the original reconstructions in
-`outputs/score_sequences/spectra.npz`.
-
-**3. Plot the spectra and residuals**
-
-```bash
+uv run --frozen --extra inference python -m wwdc_repro.norm.generate_score_sequences
 uv run --frozen python -m wwdc_repro.norm.plot_score_sequences
 ```
 
-The script saves PDF and PNG versions in `outputs/score_sequences/`.
-To redraw the figures from the saved spectra, repeat only this step.
+The scripts save `spectra.npz` and both PDF and PNG figures in
+`outputs/score_sequences/`. To redraw the figures, repeat only the second command.
 
 | Figure | Score varied | Held fixed | PDF |
 |---|---|---|---|
