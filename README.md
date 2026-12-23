@@ -116,6 +116,24 @@ raises the unconditional search length limit to 150 for seed 42. It compares
 the shortest original and unconditional equations found at validation R² ≥ 0.800
 and counts distinct latent variables and their total occurrences.
 
+### Counterfactual spectra for Figures 10 and 11
+
+Use the full release and the pinned [wwdc_spectra](https://github.com/Birr0/wwdc_spectra)
+source. Set `WWDC_UPSTREAM` to your local clone of that repository.
+
+```bash
+upstream=$(mktemp -d)
+git -C "$WWDC_UPSTREAM" archive 0895b4ed9dbe6815cbe641fd1f936c6d53197aa5 src/wwdc_spectra | tar -x -C "$upstream"
+TORCH_HOME="$PWD/data/paper/pretrained/torch" PYTHONPATH="src:$upstream/src" \
+    uv run --frozen --extra inference python -m wwdc_repro.norm.generate_score_sequences
+uv run --frozen python -m wwdc_repro.norm.plot_score_sequences
+```
+
+Both figures use the five Figure 5 galaxies and 31 absolute scores from −2 to +2.
+The plots in `outputs/score_sequences/` show the spectra and their differences
+from each galaxy's reconstruction. Use `s_sequence.pdf` for fixed redshift and
+`s_prime_sequence.pdf` for fixed normalisation.
+
 ## 5. Check the results
 
 The results are saved in the following places for inspection: 
