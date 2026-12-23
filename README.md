@@ -116,6 +116,27 @@ raises the unconditional search length limit to 150 for seed 42. It compares
 the shortest original and unconditional equations found at validation R² ≥ 0.800
 and counts distinct latent variables and their total occurrences.
 
+### Counterfactual spectra for Figures 10 and 11
+
+For each of the five galaxies in Figure 5, we change the discovered latent score (s or S')
+over values from −2 to +2. Each figure shows the resulting spectra on the
+left and their differences from the original reconstruction on the right.
+
+After completing steps 1–3, run the following commands:
+
+```bash
+uv run --frozen --extra inference python -m wwdc_repro.norm.generate_score_sequences
+uv run --frozen python -m wwdc_repro.norm.plot_score_sequences
+```
+
+The scripts save `spectra.npz` and both PDF and PNG figures in
+`outputs/score_sequences/`.
+
+| Figure | Score varied | Held fixed | PDF |
+|---|---|---|---|
+| 10 | $s$ | Observed redshift | `s_sequence.pdf` |
+| 11 | $S'$ | Observed normalisation | `s_prime_sequence.pdf` |
+
 ## 5. Check the results
 
 The results are saved in the following places for inspection: 
