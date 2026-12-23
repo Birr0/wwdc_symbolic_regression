@@ -118,14 +118,11 @@ and counts distinct latent variables and their total occurrences.
 
 ### Counterfactual spectra for Figures 10 and 11
 
-For each of the five galaxies in Figure 5, we vary one latent score at a time
-over 31 values from −2 to +2. Each figure shows the resulting spectra on the
+For each of the five galaxies in Figure 5, we change the discovered latent score (s or S')
+over values from −2 to +2. Each figure shows the resulting spectra on the
 left and their differences from the original reconstruction on the right.
 
-After completing steps 1–3, run both commands from the repository root.
-The first command installs the pinned flow model with the inference dependencies
-and loads the Spender weights from the full release using `data_root` in
-`reproduction.json`. The second command plots the saved spectra.
+After completing steps 1–3, run the following commands:
 
 ```bash
 uv run --frozen --extra inference python -m wwdc_repro.norm.generate_score_sequences
@@ -133,7 +130,7 @@ uv run --frozen python -m wwdc_repro.norm.plot_score_sequences
 ```
 
 The scripts save `spectra.npz` and both PDF and PNG figures in
-`outputs/score_sequences/`. To redraw the figures, repeat only the second command.
+`outputs/score_sequences/`.
 
 | Figure | Score varied | Held fixed | PDF |
 |---|---|---|---|
