@@ -111,18 +111,6 @@ done
 python -m wwdc_repro.redshift.uncond_v_orig_mlp compare --runs "$out" --outdir "$out"
 ```
 
-Both representations use all 352,896 cleaned training spectra and ten
-latent coordinates without appended redshift. The existing stellar-mass
-fitter tests hidden widths (128, 64) and (1024, 512) at learning rates
-0.001 and 0.0001. Each seed and representation selects the lowest
-validation MSE across epochs and configurations.
-
-The comparison checks completion hashes, ordered sample identity and
-predictions before exporting the selected fits in `selected.csv`.
-`paired_scores.csv` gives test R² and the original minus unconditional
-gap for each seed. `summary.csv` reports means and sample standard
-deviations across seeds sharing the same test set.
-
 ## 5. Check the results
 
 The results are saved in the following places for inspection: 
