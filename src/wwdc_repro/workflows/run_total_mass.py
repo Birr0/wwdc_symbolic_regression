@@ -30,15 +30,24 @@ from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_squared_error, r2_score
 from sklearn.neural_network import MLPRegressor
 from wwdc_repro.shared.fitting import fit_model_fn, fit_sym_fn, search_parameters
-from wwdc_repro.shared.search_runs import search_run, input_hashes, add_search_options
+from wwdc_repro.shared.search_runs import search_run, input_hashes, add_search_options, positive_int
 from wwdc_repro.shared.conditioning_data import build_merged
 
 EMBED_TYPES = ["z", "cond", "cond+z", "uncond", "orig", "orig+z"]  # embeddings to be fit
 SEEDS = [42, 43, 44]
 
 
+def _overrides(threads: int, max_length: int | None = None) -> dict:
+    """Use the same Operon overrides for the completion record and the fit."""
+    options = {"n_threads": threads}
+    if max_length is not None:
+        options["max_length"] = max_length
+    return options
+
+
 def run_cell(
-    feature: str, embed_type: str, seed: int, merged: dict[str, pd.DataFrame], *, threads: int = 8
+    feature: str, embed_type: str, seed: int, merged: dict[str, pd.DataFrame], *,
+    threads: int = 8, max_length: int | None = None,
 ) -> tuple[pd.DataFrame, dict]:
     """Fit and score symbolic and reference models for specified embeddings and seed.
 
@@ -55,6 +64,8 @@ def run_cell(
         catalogue properties, keyed by ``train``, ``val``, and ``test``.
     threads : int, optional
         Number of Operon threads for the symbolic search. Default is 8.
+    max_length : int, optional
+        Operon tree limit before outer scaling. Omit to use the released limit.
 
     Returns
     -------
@@ -66,7 +77,10 @@ def run_cell(
         test scores; and the test MSE of the best training equation.
     """
     started = time.time()
-    results_sym = fit_sym_fn(feature, embed_type, merged, seed, parameter_overrides={"n_threads": threads})
+    results_sym = fit_sym_fn(
+        feature, embed_type, merged, seed,
+        parameter_overrides=_overrides(threads, max_length),
+    )
     model = results_sym["Model"]
 
     best_len, best_train_mse, selected_test_mse = None, float("inf"), float("nan")
@@ -134,7 +148,7 @@ def run_cell(
     return pd.DataFrame(pareto), summary
 
 
-def main(conditioning: str = "redshift") -> None:
+def main(conditioning: str = "redshift", *, argv: list[str] | None = None) -> None:
     """Load a dataset, run requested searches, and save their fronts and summaries.
 
     Parameters
@@ -142,6 +156,8 @@ def main(conditioning: str = "redshift") -> None:
     conditioning : str, optional
         Default embedding dataset: ``redshift`` or ``norm``. Both entry points
         use this runner; ``--conditioning`` can override the default.
+    argv : list of str, optional
+        Arguments without the program name. Defaults to the command line.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     data_root = os.environ.get("DATA_ROOT", "data")
@@ -163,7 +179,9 @@ def main(conditioning: str = "redshift") -> None:
         help="Append stored NORM to cond; only cond and cond+z are supported",
     )
     add_search_options(parser)
-    args = parser.parse_args()
+    parser.add_argument("--max-length", type=positive_int,
+                        help="Operon tree limit before outer scaling and offset")
+    args = parser.parse_args(argv)
     if args.append_norm and (
         args.conditioning not in ("norm", "znorm") or args.embed_type not in (None, "cond", "cond+z")
     ):
@@ -202,11 +220,15 @@ def main(conditioning: str = "redshift") -> None:
             raise FileNotFoundError(f'No embeddings in {embeddings}/{split}')
         sources.extend(shards)
     hashes = input_hashes(sources) # create input hashes of sources
+    options = {"threads": args.threads}
+    if args.max_length is not None:
+        options["max_length"] = args.max_length
     merged = None
     for embed_type, seed, job_dir in cells:
         configuration = dict(target=args.feature, arm=embed_type, seed=seed,
                              append_norm=args.append_norm, conditioning=args.conditioning,
-                             parameters=search_parameters(seed, {"n_threads": args.threads}), input_hashes=hashes) # create search configuration
+                             parameters=search_parameters(seed, _overrides(**options)),
+                             input_hashes=hashes)
         with search_run(job_dir, configuration, ('pareto_fronts.csv', 'summary_metrics.csv'),
                         restart_incomplete=args.restart_incomplete) as required:
             if not required:
@@ -219,7 +241,7 @@ def main(conditioning: str = "redshift") -> None:
                         norm = np.stack(frame['y'].values).reshape(len(frame), -1)[:, -1:]
                         frame['cond'] = list(np.hstack([cond, norm]))
             print(f"=== {output_feature} | {embed_type} | seed {seed} ===", flush=True)
-            front, summary = run_cell(args.feature, embed_type, seed, merged, threads=args.threads)
+            front, summary = run_cell(args.feature, embed_type, seed, merged, **options)
             front['Feature'] = output_feature
             summary['Feature'] = output_feature
             front.to_csv(job_dir / 'pareto_fronts.csv', index=False)

@@ -46,8 +46,10 @@ def score_fronts(
     tolerance: float = 1e-6,
     target: str = TARGET,
     *, selection: str = "train",
+    arms: tuple[str, ...] | None = None,
+    seeds: tuple[int, ...] | None = None,
 ) -> pd.DataFrame:
-    """Calculate training/validation scores and eligibility for all arms and seeds.
+    """Calculate training/validation scores and eligibility for the requested arms and seeds.
 
     Training scores use up to TRAIN_SUBSAMPLE rows sampled without replacement
     using each search seed. Validation mode also scores the full validation split.
@@ -64,6 +66,12 @@ def score_fronts(
         score for a candidate to be eligible. Defaults to 1e-6.
     target : str
         Column to predict. Defaults to lgm_tot_p50.
+    selection : str, optional
+        Use training or validation scores. Defaults to training.
+    arms : tuple of str, optional
+        Representations to include. Defaults to all paper representations.
+    seeds : tuple of int, optional
+        Search seeds to include. Defaults to all paper seeds.
 
     Returns
     -------
@@ -90,9 +98,11 @@ def score_fronts(
     """
     recovery = None
     records = []
-    for arm in ARMS:
+    arms = ARMS if arms is None else arms
+    seeds = SEEDS if seeds is None else seeds
+    for arm in arms:
         data = matrices(frames, arm, target)
-        for seed in SEEDS:
+        for seed in seeds:
             path = front_path(fronts, arm, seed, target)
             raw = pd.read_csv(path)
             front_hash = sha256(path)
@@ -155,7 +165,11 @@ def score_fronts(
     return scores
 
 
-def select_by_budget(scores: pd.DataFrame, selection: str = "train") -> pd.DataFrame:
+def select_by_budget(
+    scores: pd.DataFrame, selection: str = "train", *,
+    arms: tuple[str, ...] | None = None,
+    seeds: tuple[int, ...] | None = None,
+) -> pd.DataFrame:
     """Choose the highest requested selection score within each arm, seed, and length budget.
 
     Parameters
@@ -163,6 +177,12 @@ def select_by_budget(scores: pd.DataFrame, selection: str = "train") -> pd.DataF
     scores : pd.DataFrame
         Candidate scores returned by score_fronts. Selection uses arm, seed,
         length, selectable, the requested score, equation, and source columns.
+    selection : str, optional
+        Use training or validation scores. Defaults to training.
+    arms : tuple of str, optional
+        Representations to include. Defaults to all paper representations.
+    seeds : tuple of int, optional
+        Search seeds to include. Defaults to all paper seeds.
 
     Returns
     -------
@@ -175,11 +195,13 @@ def select_by_budget(scores: pd.DataFrame, selection: str = "train") -> pd.DataF
         and eligible/excluded candidate counts. The same equation can be selected
         at multiple budgets; budgets with no eligible candidate are omitted."""
     rows = []
-    for arm in ARMS:
-        arm_scores = scores[scores.arm == arm]
+    arms = ARMS if arms is None else arms
+    seeds = SEEDS if seeds is None else seeds
+    for arm in arms:
+        arm_scores = scores[(scores.arm == arm) & scores.seed.isin(seeds)]
         if arm_scores.empty:
             continue
-        for seed in SEEDS:
+        for seed in seeds:
             group = arm_scores[arm_scores.seed == seed]
             for budget in range(
                 int(arm_scores.length.min()), int(arm_scores.length.max()) + 1

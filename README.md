@@ -111,6 +111,11 @@ done
 python -m wwdc_repro.redshift.uncond_v_orig_mlp compare --runs "$out" --outdir "$out"
 ```
 
+The [extended symbolic regression comparison](src/wwdc_repro/redshift/uncond_v_orig_extended_sr.py)
+raises the unconditional search length limit to 150 for seed 42. It compares
+the shortest original and unconditional equations found at validation R² ≥ 0.800
+and counts distinct latent variables and their total occurrences.
+
 ## 5. Check the results
 
 The results are saved in the following places for inspection: 
