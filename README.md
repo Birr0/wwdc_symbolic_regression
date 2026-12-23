@@ -118,21 +118,52 @@ and counts distinct latent variables and their total occurrences.
 
 ### Counterfactual spectra for Figures 10 and 11
 
-Use the full release and the pinned [wwdc_spectra](https://github.com/Birr0/wwdc_spectra)
-source. Set `WWDC_UPSTREAM` to your local clone of that repository.
+For each of the five galaxies in Figure 5, we vary one latent score at a time
+over 31 values from −2 to +2. Each figure shows the resulting spectra on the
+left and their differences from the original reconstruction on the right.
+
+**1. Prepare the flow models**
+
+Complete steps 1–3 above using the full data release. Run the following
+commands from the repository root. The release includes the trained weights.
+To load them, we also need the model definitions from the version of
+`wwdc_spectra` used in the paper.
+
+Create a separate copy beside this repository so any existing checkout stays
+unchanged. You only need to do this once.
 
 ```bash
-upstream=$(mktemp -d)
-git -C "$WWDC_UPSTREAM" archive 0895b4ed9dbe6815cbe641fd1f936c6d53197aa5 src/wwdc_spectra | tar -x -C "$upstream"
-TORCH_HOME="$PWD/data/paper/pretrained/torch" PYTHONPATH="src:$upstream/src" \
+git clone https://github.com/Birr0/wwdc_spectra.git ../wwdc_spectra-paper
+git -C ../wwdc_spectra-paper checkout --detach 0895b4ed9dbe6815cbe641fd1f936c6d53197aa5
+```
+
+**2. Generate the counterfactual spectra**
+
+`PYTHONPATH` lets Python import the model definitions. `TORCH_HOME` points
+to the pretrained Spender weights in the full release. If you downloaded
+the release elsewhere, replace `data/paper` with your release directory.
+
+```bash
+PYTHONPATH="$PWD/../wwdc_spectra-paper/src" TORCH_HOME="$PWD/data/paper/pretrained/torch" \
     uv run --frozen --extra inference python -m wwdc_repro.norm.generate_score_sequences
+```
+
+This saves both sequences and the original reconstructions in
+`outputs/score_sequences/spectra.npz`.
+
+**3. Plot the spectra and residuals**
+
+```bash
 uv run --frozen python -m wwdc_repro.norm.plot_score_sequences
 ```
 
-Both figures use the five Figure 5 galaxies and 31 absolute scores from −2 to +2.
-The plots in `outputs/score_sequences/` show the spectra and their differences
-from each galaxy's reconstruction. Use `s_sequence.pdf` for fixed redshift and
-`s_prime_sequence.pdf` for fixed normalisation.
+The script saves PDF and PNG versions in `outputs/score_sequences/`.
+To redraw the figures from the saved spectra, repeat only this step.
+
+| Figure | Score varied | Held fixed | PDF |
+|---|---|---|---|
+| 10 | $s$ | Observed redshift | `s_sequence.pdf` |
+| 11 | $S'$ | Observed normalisation | `s_prime_sequence.pdf` |
 
 ## 5. Check the results
 
