@@ -97,6 +97,20 @@ The manuscript selects equations by validation performance and reports their tes
 scores. Use `--selection validation` consistently for all stages. Training-based
 selection remains available with `--selection train` (the CLI default).
 
+### MLP comparison of original and unconditional latent representations
+
+Run this optional comparison directly from the repository root after
+configuring the input data in `reproduction.json`.
+
+```bash
+out=outputs/ablation_full_train_mlp
+for seed in 42 43 44; do
+    python -m wwdc_repro.redshift.uncond_v_orig_mlp fit --seed "$seed" \
+        --outdir "$out"
+done
+python -m wwdc_repro.redshift.uncond_v_orig_mlp compare --runs "$out" --outdir "$out"
+```
+
 ## 5. Check the results
 
 The results are saved in the following places for inspection: 
